@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f9c6e0">
+<title>A Special Date for Lee ❤️</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pink:#ff8fc7; --hot:#ff5fa8; --lav:#c9b6ff; --purple:#8e6bd8; --deep:#5b3a8c;
+    --soft:#fff0f8; --white:#fff;
+    --script:'Pacifico','Brush Script MT',cursive;
+    --body:'Quicksand','Segoe UI',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%;overflow-x:hidden;font-family:var(--body);color:var(--deep)}
+  body{
+    background:linear-gradient(135deg,#ffd6ec,#e6d9ff,#ffe3f3,#d9e4ff);
+    background-size:300% 300%;animation:bg 14s ease infinite;
+    min-height:100vh;min-height:100dvh;
+  }
+  @keyframes bg{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+
+  #hearts{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+  .fh{position:absolute;bottom:-40px;opacity:.75;animation:floatUp linear forwards;user-select:none}
+  @keyframes floatUp{
+    0%{transform:translateY(0) translateX(0) rotate(0);opacity:0}
+    10%{opacity:.8}
+    100%{transform:translateY(-115vh) translateX(var(--dx)) rotate(var(--rot));opacity:0}
+  }
+  #fx{position:fixed;inset:0;pointer-events:none;z-index:60;width:100%;height:100%}
+
+  .screen{
+    position:relative;z-index:2;display:none;min-height:100vh;min-height:100dvh;
+    padding:max(20px,env(safe-area-inset-top)) 18px max(28px,env(safe-area-inset-bottom));
+    align-items:center;justify-content:center;
+  }
+  .screen.active{display:flex;animation:enter .7s cubic-bezier(.2,.9,.3,1.2)}
+  @keyframes enter{from{opacity:0;transform:translateY(24px) scale(.94)}to{opacity:1;transform:none}}
+
+  .card{
+    width:100%;max-width:440px;background:rgba(255,255,255,.78);
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+    border:2px solid rgba(255,255,255,.9);border-radius:32px;
+    box-shadow:0 18px 50px rgba(142,107,216,.28);padding:28px 22px;text-align:center;
+  }
+  h1,h2{font-family:var(--script);font-weight:400;margin:.2em 0;line-height:1.25}
+  h1{font-size:2.1rem;background:linear-gradient(90deg,var(--hot),var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent}
+  h2{font-size:1.7rem;color:var(--hot)}
+  p{font-size:1.08rem;line-height:1.5;margin:.6em 0}
+  .big{font-size:1.35rem;font-weight:700;color:var(--purple)}
+
+  /* heart */
+  .heart{width:110px;height:110px;margin:6px auto;animation:beat 1.1s ease-in-out infinite;filter:drop-shadow(0 8px 14px rgba(255,95,168,.45))}
+  @keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.18)}30%{transform:scale(1)}45%{transform:scale(1.12)}}
+
+  /* buttons */
+  .btn{
+    font-family:var(--body);font-weight:700;font-size:1.25rem;border:none;border-radius:999px;
+    padding:16px 30px;min-height:58px;cursor:pointer;touch-action:manipulation;
+    transition:transform .15s,box-shadow .15s;
+  }
+  .btn:active{transform:scale(.95)}
+  .yes{background:linear-gradient(135deg,#ff6fb5,#ff3d8f);color:#fff;box-shadow:0 8px 22px rgba(255,61,143,.5);animation:pulse 1.6s infinite;transform-origin:center}
+  @keyframes pulse{0%,100%{box-shadow:0 8px 22px rgba(255,61,143,.5)}50%{box-shadow:0 8px 34px rgba(255,61,143,.85)}}
+  .no{background:linear-gradient(135deg,#d7c8ff,#b9a3f5);color:var(--deep);box-shadow:0 6px 16px rgba(142,107,216,.35);
+      transition:left .38s cubic-bezier(.3,1.5,.5,1),top .38s cubic-bezier(.3,1.5,.5,1),transform .2s}
+  .no.fly{position:fixed;z-index:40;margin:0}
+  #choices{display:flex;gap:16px;justify-content:center;align-items:center;margin-top:22px;min-height:70px;flex-wrap:wrap}
+  #noSlot{display:inline-block}
+  #yesBtn{transition:transform .25s}
+
+  #toast{
+    position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translate(-50%,30px);
+    background:#fff;color:var(--hot);font-weight:700;padding:12px 20px;border-radius:999px;
+    box-shadow:0 8px 24px rgba(142,107,216,.35);opacity:0;pointer-events:none;z-index:70;
+    transition:.3s;max-width:88vw;text-align:center;
+  }
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+
+  #mute{
+    position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;z-index:80;width:48px;height:48px;border-radius:50%;
+    border:none;background:rgba(255,255,255,.9);font-size:1.4rem;box-shadow:0 4px 14px rgba(142,107,216,.35);cursor:pointer;
+  }
+
+  /* yes screen */
+  .yay{font-family:var(--script);font-size:2.3rem;line-height:1.2;margin:.2em 0;
+       background:linear-gradient(90deg,#ff3d8f,#ff9a3d,#8e6bd8,#ff3d8f);background-size:300%;
+       -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 3s linear infinite,bounce 1s ease-in-out infinite}
+  @keyframes shine{to{background-position:300% 0}}
+  @keyframes bounce{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+  .bgheart{position:fixed;left:50%;top:50%;width:min(110vw,640px);transform:translate(-50%,-50%);opacity:.18;z-index:1;pointer-events:none;animation:beat 1.4s infinite}
+  .emojis{font-size:2rem;letter-spacing:6px;animation:bounce 1.2s infinite}
+
+  /* form */
+  form{text-align:left}
+  label.t{display:block;font-weight:700;margin:18px 0 8px;font-size:1.05rem}
+  .opt{font-weight:600;opacity:.6;font-size:.85rem}
+  input[type=date],input[type=time],input[type=text],textarea{
+    width:100%;font-family:var(--body);font-size:1.1rem;font-weight:600;color:var(--deep);
+    padding:14px 16px;border-radius:18px;border:2px solid #e3d6ff;background:#fff;outline:none;min-height:54px;
+  }
+  textarea{min-height:96px;resize:vertical}
+  input:focus,textarea:focus{border-color:var(--pink);box-shadow:0 0 0 4px rgba(255,143,199,.25)}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:360px){.row{grid-template-columns:1fr}}
+  .chips{display:flex;flex-wrap:wrap;gap:10px}
+  .chip{
+    border:2px solid #e3d6ff;background:#fff;color:var(--deep);font-family:var(--body);font-weight:700;font-size:1rem;
+    padding:11px 16px;border-radius:999px;cursor:pointer;min-height:46px;touch-action:manipulation;transition:.15s;
+  }
+  .chip.on{background:linear-gradient(135deg,#ff8fc7,#b59bff);color:#fff;border-color:transparent;transform:scale(1.05);box-shadow:0 6px 14px rgba(181,155,255,.5)}
+  #otherWrap{display:block;margin-top:12px}
+  .back{background:#fff;color:var(--purple);border:2px solid var(--lav);font-family:var(--body);font-weight:700;font-size:1rem;
+        border-radius:999px;padding:10px 18px;min-height:46px;cursor:pointer;touch-action:manipulation;display:block;margin:0 0 6px}
+  .err{color:#d6336c;font-weight:700;text-align:center;min-height:1.4em;margin-top:14px}
+  .confirm{width:100%;margin-top:6px;background:linear-gradient(135deg,#ff6fb5,#8e6bd8);color:#fff;box-shadow:0 10px 24px rgba(142,107,216,.5)}
+
+  /* summary */
+  .sum{background:linear-gradient(135deg,#fff,#fff0f8);border:2px dashed var(--pink);border-radius:24px;padding:16px 18px;margin:16px 0;text-align:left}
+  .sum div{padding:8px 0;border-bottom:1px dotted #e8c9dc;font-size:1.05rem}
+  .sum div:last-child{border:none}
+  .sum b{color:var(--purple)}
+  .status{font-weight:700;font-size:.95rem;margin:10px 0;min-height:1.3em}
+  .ghost{background:#fff;color:var(--purple);border:2px solid var(--lav);font-size:1.05rem;padding:12px 22px;min-height:50px;margin:6px 4px}
+  .wa{background:linear-gradient(135deg,#34d399,#10b981);color:#fff;box-shadow:0 6px 16px rgba(16,185,129,.4)}
+  .note{margin:18px 0 6px;padding:18px 16px;border-radius:24px;background:linear-gradient(135deg,#ffe3f3,#ece3ff);border:2px solid #fff;box-shadow:0 8px 22px rgba(255,95,168,.25);animation:bounce 3s ease-in-out infinite}
+  .notehead{font-weight:700;color:var(--purple);font-size:.95rem}
+  .notebody{font-family:var(--script);font-size:1.45rem;line-height:1.4;color:var(--hot);margin:.5em 0}
+  .sig{font-family:var(--script);font-size:1.15rem;color:var(--deep)}
+</style>
+</head>
+<body>
+
+<div id="hearts"></div>
+<canvas id="fx"></canvas>
+<button id="mute" aria-label="Mute or unmute sound">🔊</button>
+<div id="toast"></div>
+
+<!-- 1. WELCOME -->
+<section class="screen active" id="s-welcome">
+  <div class="card">
+    <svg class="heart" viewBox="0 0 24 24" aria-hidden="true">
+      <defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9ccd"/><stop offset="1" stop-color="#ff3d8f"/></linearGradient></defs>
+      <path fill="url(#hg)" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.7 4 6.6 4c2 0 3.5 1 5.4 3 1.9-2 3.4-3 5.4-3 3.9 0 5.7 4.4 4.2 7.8C19.5 16.4 12 21 12 21z"/>
+      <ellipse cx="7.6" cy="8" rx="1.6" ry="1" fill="#fff" opacity=".6" transform="rotate(-30 7.6 8)"/>
+    </svg>
+    <h1>Hey, Lee Repollo! ❤️</h1>
+    <p>I have a very special question for you...</p>
+    <p class="big">Would you like to go on a date with me? 🥺💕</p>
+    <div id="choices">
+      <button class="btn yes" id="yesBtn">YES! ❤️</button>
+      <span id="noSlot"><button class="btn no" id="noBtn">NO 😒</button></span>
+    </div>
+  </div>
+</section>
+
+<!-- 2. CELEBRATION -->
+<section class="screen" id="s-yes">
+  <svg class="bgheart" viewBox="0 0 24 24" aria-hidden="true"><path fill="#ff5fa8" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.7 4 6.6 4c2 0 3.5 1 5.4 3 1.9-2 3.4-3 5.4-3 3.9 0 5.7 4.4 4.2 7.8C19.5 16.4 12 21 12 21z"/></svg>
+  <div class="card" style="position:relative;z-index:3">
+    <div class="emojis">🎉🥳🎊</div>
+    <div class="yay">YAAAAAY! SHE SAID YES!!! ❤️</div>
+    <p class="big">I can't wait to spend a special day with you, Lee! 🥰</p>
+    <div class="emojis">💖✨💖</div>
+    <p style="margin-top:20px"><button class="btn yes" id="planBtn">Let's plan our date! 💌</button></p>
+  </div>
+</section>
+
+<!-- 3. PLANNER -->
+<section class="screen" id="s-plan">
+  <div class="card">
+    <button type="button" class="back" id="backBtn">← Back</button>
+    <h2>Plan Our Date 💕</h2>
+    <p>Make it yours, Lee. I'll make it happen. 🥰</p>
+    <form id="planForm" novalidate>
+      <label class="t" for="date">📅 Our Special Date</label>
+      <div class="row">
+        <input type="date" id="date" required aria-label="Date">
+        <input type="time" id="time" required aria-label="Time">
+      </div>
+
+      <label class="t">🍽️ What do you feel like eating? Or do you want me to cook for you? 👨‍🍳 <span class="opt">(pick as many as you like)</span></label>
+      <div class="chips" id="chips">
+        <button type="button" class="chip" data-v="Fried Chicken 🍗">Fried Chicken 🍗</button>
+        <button type="button" class="chip" data-v="Adobo 🍲">Adobo 🍲</button>
+        <button type="button" class="chip" data-v="Sinigang 🥘">Sinigang 🥘</button>
+        <button type="button" class="chip" data-v="Dessert 🍰">Dessert 🍰</button>
+        <button type="button" class="chip" data-v="Cook for me 👨‍🍳">Cook for me 👨‍🍳</button>
+      </div>
+      <div id="otherWrap"><input type="text" id="other" maxlength="80" placeholder="Or type what you like here 😋 (any food, any drink!)"></div>
+
+      <label class="t" for="where">📍 Where would you like to go? <span class="opt">(optional)</span></label>
+      <input type="text" id="where" maxlength="120" placeholder="A cafe, mall, park, beach...">
+
+      <label class="t" for="msg">💭 What would make this date special for you? <span class="opt">(optional)</span></label>
+      <textarea id="msg" maxlength="400" placeholder="Tell me anything... 💗"></textarea>
+
+      <div class="err" id="err"></div>
+      <button type="submit" class="btn confirm">CONFIRM OUR DATE ❤️</button>
+    </form>
+  </div>
+</section>
+
+<!-- 4. FINAL -->
+<section class="screen" id="s-final">
+  <div class="card">
+    <div class="emojis">💕🥂💕</div>
+    <h2>OUR DATE IS OFFICIALLY PLANNED! 💕</h2>
+    <div class="sum" id="summary"></div>
+    <p id="thanks" class="big"></p>
+    <p class="big" style="color:var(--hot)">Thank you for saying yes, Lee. I can't wait to see you! ❤️</p>
+    <div class="note">
+      <div class="notehead">💌 A sweet note for you 💌</div>
+      <p class="notebody">"I will put that date on my top schedule, my love."</p>
+      <div class="sig">From: Stephen Jay Manigos</div>
+    </div>
+    <div class="status" id="status"></div>
+    <button class="btn ghost wa" id="shareBtn">Send my plan to him 💌</button>
+    <button class="btn ghost" id="editBtn">← Back &amp; change date, time or food ✏️</button>
+  </div>
+</section>
+
+<script>
+/* =========================================================
+   ✏️  SETTINGS: edit these 3 lines (see the setup guide)
+   ========================================================= */
+const CONFIG = {
+  // Free email delivery: get a key at https://web3forms.com (enter YOUR email, key arrives by email).
+  // When Lee presses confirm, her answers land in your inbox automatically.
+  WEB3FORMS_KEY: "",
+
+  // Your WhatsApp number with country code, digits only (e.g. "639171234567").
+  // Gives Lee a one-tap "send to him" button as a backup.
+  MY_WHATSAPP: "",
+
+  // Date of the earliest allowed date (leave "" for "today")
+  EARLIEST: ""
+};
+/* ========================================================= */
+
+const $ = id => document.getElementById(id);
+const STORE = "leeDatePlan_v1";
+const screens = ["s-welcome","s-yes","s-plan","s-final"];
+function show(id){
+  screens.forEach(s => $(s).classList.toggle("active", s === id));
+  window.scrollTo(0,0);
+}
+function toast(msg, ms=1500){
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast._t); toast._t = setTimeout(()=>t.classList.remove("show"), ms);
+}
+function safe(fn){ try{ return fn(); }catch(e){ return null; } }
+
+/* ---------- floating hearts background ---------- */
+const HEARTS = ["💗","💖","💕","💜","🩷","💞","🌸","✨"];
+function spawnHeart(){
+  if (document.hidden) return;
+  const h = document.createElement("span");
+  h.className = "fh";
+  h.textContent = HEARTS[Math.floor(Math.random()*HEARTS.length)];
+  h.style.left = Math.random()*100 + "vw";
+  h.style.fontSize = (16 + Math.random()*26) + "px";
+  const dur = 7 + Math.random()*7;
+  h.style.animationDuration = dur + "s";
+  h.style.setProperty("--dx", (Math.random()*80-40) + "px");
+  h.style.setProperty("--rot", (Math.random()*60-30) + "deg");
+  $("hearts").appendChild(h);
+  setTimeout(()=>h.remove(), dur*1000+200);
+}
+setInterval(spawnHeart, 650);
+for(let i=0;i<6;i++) setTimeout(spawnHeart, i*150);
+
+/* ---------- sound (synthesised, no files needed) ---------- */
+let actx = null, muted = safe(()=>localStorage.getItem("leeMuted")==="1") || false;
+$("mute").textContent = muted ? "🔇" : "🔊";
+$("mute").addEventListener("click", ()=>{
+  muted = !muted; $("mute").textContent = muted ? "🔇" : "🔊";
+  safe(()=>localStorage.setItem("leeMuted", muted?"1":"0"));
+  if(!muted) beep(660,.12);
+});
+function ctx(){
+  if(!actx){ const A = window.AudioContext||window.webkitAudioContext; if(A) actx = new A(); }
+  if(actx && actx.state === "suspended") actx.resume();
+  return actx;
+}
+function tone(freq, start, dur, type="sine", vol=.25, slideTo){
+  const c = ctx(); if(!c) return;
+  const o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, c.currentTime+start);
+  if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, c.currentTime+start+dur);
+  g.gain.setValueAtTime(0.0001, c.currentTime+start);
+  g.gain.exponentialRampToValueAtTime(vol, c.currentTime+start+.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime+start+dur);
+  o.connect(g); g.connect(c.destination); o.start(c.currentTime+start); o.stop(c.currentTime+start+dur+.05);
+}
+function beep(f=520,d=.1){ if(muted) return; tone(f,0,d,"sine",.15); }
+function pop(at=0){
+  const c = ctx(); if(!c) return;
+  const len = c.sampleRate*.12, buf = c.createBuffer(1,len,c.sampleRate), d = buf.getChannelData(0);
+  for(let i=0;i<len;i++) d[i] = (Math.random()*2-1)*Math.pow(1-i/len,3);
+  const s = c.createBufferSource(), g = c.createGain(); s.buffer = buf; g.gain.value=.5;
+  s.connect(g); g.connect(c.destination); s.start(c.currentTime+at);
+}
+function celebrate(){
+  if(muted) return;
+  pop(0); pop(.25);
+  // party horn
+  tone(330,.05,.45,"sawtooth",.18,620); tone(330,.55,.35,"sawtooth",.16,700);
+  // happy jingle
+  [523,659,784,1047].forEach((f,i)=>tone(f,.95+i*.13,.3,"triangle",.22));
+  tone(1047,1.5,.6,"triangle",.22);
+}
+function boing(){ if(muted) return; tone(500,0,.18,"sine",.18,250); }
+
+/* ---------- confetti + fireworks (canvas) ---------- */
+const cv = $("fx"), cx = cv.getContext("2d");
+let parts = [], running = false;
+function resize(){
+  const r = window.devicePixelRatio||1;
+  cv.width = innerWidth*r; cv.height = innerHeight*r; cx.setTransform(r,0,0,r,0,0);
+}
+addEventListener("resize", resize); resize();
+const COLORS = ["#ff5fa8","#ff9ccd","#c9b6ff","#8e6bd8","#ffd166","#7bdff2","#fff","#ff7b7b"];
+function confetti(n=140, y=-10){
+  for(let i=0;i<n;i++) parts.push({
+    t:"c", x:Math.random()*innerWidth, y:y - Math.random()*80, vx:Math.random()*4-2, vy:2+Math.random()*4,
+    w:6+Math.random()*7, h:8+Math.random()*10, a:Math.random()*6, va:Math.random()*.3-.15,
+    c:COLORS[Math.floor(Math.random()*COLORS.length)], life:260
+  });
+  go();
+}
+function popper(side){ // party popper from the bottom corners
+  const x = side==="l" ? 0 : innerWidth, dir = side==="l" ? 1 : -1;
+  for(let i=0;i<70;i++){
+    const ang = (Math.random()*50+25)*Math.PI/180, sp = 9+Math.random()*10;
+    parts.push({t:"c", x, y:innerHeight, vx:Math.cos(ang)*sp*dir, vy:-Math.sin(ang)*sp, w:6+Math.random()*6, h:8+Math.random()*8,
+      a:Math.random()*6, va:Math.random()*.4-.2, c:COLORS[Math.floor(Math.random()*COLORS.length)], life:200, g:.28});
+  }
+  go();
+}
+function firework(x,y){
+  const col = COLORS[Math.floor(Math.random()*6)];
+  for(let i=0;i<60;i++){
+    const a = Math.random()*Math.PI*2, s = 1.5+Math.random()*5;
+    parts.push({t:"f", x, y, vx:Math.cos(a)*s, vy:Math.sin(a)*s, c:col, life:70+Math.random()*30, max:100, r:2+Math.random()*2});
+  }
+  go();
+}
+let fwTimer;
+function fireworksShow(ms=6000){
+  clearInterval(fwTimer);
+  const end = Date.now()+ms;
+  fwTimer = setInterval(()=>{
+    if(Date.now()>end) return clearInterval(fwTimer);
+    firework(innerWidth*(.15+Math.random()*.7), innerHeight*(.12+Math.random()*.4));
+    if(!muted && Math.random()<.5) pop();
+  }, 450);
+}
+function go(){ if(!running){ running = true; requestAnimationFrame(loop); } }
+function loop(){
+  cx.clearRect(0,0,innerWidth,innerHeight);
+  parts = parts.filter(p => p.life>0 && p.y < innerHeight+40);
+  for(const p of parts){
+    p.life--; p.x += p.vx; p.y += p.vy;
+    if(p.t==="c"){
+      p.vy += p.g || .05; p.a += p.va; p.vx *= .995;
+      cx.save(); cx.translate(p.x,p.y); cx.rotate(p.a); cx.fillStyle = p.c; cx.fillRect(-p.w/2,-p.h/2,p.w,p.h); cx.restore();
+    } else {
+      p.vy += .05; p.vx *= .98; p.vy *= .98;
+      cx.globalAlpha = Math.max(0,p.life/p.max); cx.fillStyle = p.c;
+      cx.beginPath(); cx.arc(p.x,p.y,p.r,0,6.3); cx.fill(); cx.globalAlpha = 1;
+    }
+  }
+  if(parts.length) requestAnimationFrame(loop); else running = false;
+}
+function heartBurst(n=24){
+  for(let i=0;i<n;i++) setTimeout(spawnHeart, i*60);
+}
+
+/* ---------- the runaway NO button ---------- */
+const noBtn = $("noBtn"), yesBtn = $("yesBtn");
+const NO_MSGS = ["Oops! Too slow! 😂","Are you sure, Lee? 🥺","Hehe, try again! 💗","You can't escape love! 😘","Please reconsider! 🥹",
+  "The button is shy 🙈","Nice try! 😜","Say yes, pretty please? 💕","Not today, NO! 🏃‍♂️💨","My heart can't take it! 💔➡️❤️"];
+let noTries = 0, lastMsg = -1;
+function rect(el){ return el.getBoundingClientRect(); }
+function dodge(e){
+  if(e){ e.preventDefault(); e.stopPropagation(); }
+  noTries++;
+  if(!noBtn.classList.contains("fly")){
+    const r = rect(noBtn);
+    noBtn.style.left = r.left+"px"; noBtn.style.top = r.top+"px";
+    noBtn.classList.add("fly");
+    // keep the layout from jumping
+    $("noSlot").style.width = r.width+"px"; $("noSlot").style.height = r.height+"px";
+    void noBtn.offsetWidth;
+  }
+  const pad = 10, w = noBtn.offsetWidth, h = noBtn.offsetHeight;
+  const maxX = innerWidth - w - pad, maxY = innerHeight - h - pad;
+  const yr = rect(yesBtn);
+  const cur = rect(noBtn);
+  let x, y, ok = false;
+  for(let i=0;i<60 && !ok;i++){
+    x = pad + Math.random()*Math.max(1,maxX-pad);
+    y = pad + Math.random()*Math.max(1,maxY-pad);
+    const farFromYes = (x > yr.right+14 || x+w < yr.left-14 || y > yr.bottom+14 || y+h < yr.top-14);
+    const farFromLast = Math.hypot(x-cur.left, y-cur.top) > Math.min(innerWidth,innerHeight)*.3;
+    ok = farFromYes && farFromLast;
+  }
+  x = Math.min(Math.max(pad,x),maxX); y = Math.min(Math.max(pad,y),maxY);
+  noBtn.style.left = x+"px"; noBtn.style.top = y+"px";
+  // playful squish
+  noBtn.style.transform = "rotate("+(Math.random()*30-15)+"deg) scale("+Math.max(.7,1-noTries*.03)+")";
+  // YES grows a little, but always stays on screen
+  yesBtn.style.transform = "scale("+Math.min(1.35,1+noTries*.04)+")";
+  let i; do{ i = Math.floor(Math.random()*NO_MSGS.length); }while(i===lastMsg);
+  lastMsg = i; toast(NO_MSGS[i]); boing();
+}
+["pointerenter","touchstart","pointerdown","mousedown","click","focus"].forEach(ev =>
+  noBtn.addEventListener(ev, dodge, {passive:false}));
+addEventListener("resize", ()=>{ // keep it on screen if the phone rotates
+  if(noBtn.classList.contains("fly")){
+    const maxX = innerWidth-noBtn.offsetWidth-10, maxY = innerHeight-noBtn.offsetHeight-10;
+    noBtn.style.left = Math.min(parseFloat(noBtn.style.left)||0,maxX)+"px";
+    noBtn.style.top = Math.min(parseFloat(noBtn.style.top)||0,maxY)+"px";
+  }
+});
+
+/* ---------- YES! ---------- */
+yesBtn.addEventListener("click", ()=>{
+  ctx();                       // unlocks audio on iPhone/Android (needs a tap)
+  noBtn.style.display = "none";
+  show("s-yes");
+  celebrate(); confetti(180); popper("l"); popper("r"); fireworksShow(6500); heartBurst(30);
+  setTimeout(()=>confetti(120), 1800);
+  notify({ type:"yes" });      // tells you she said yes (if email is set up)
+});
+$("planBtn").addEventListener("click", ()=>{ beep(700,.12); show("s-plan"); });
+
+/* ---------- planner ---------- */
+const d = $("date"), t = $("time");
+(function setMin(){
+  const n = new Date(), p = x=>String(x).padStart(2,"0");
+  d.min = CONFIG.EARLIEST || `${n.getFullYear()}-${p(n.getMonth()+1)}-${p(n.getDate())}`;
+})();
+$("chips").addEventListener("click", e=>{
+  const c = e.target.closest(".chip"); if(!c) return;
+  c.classList.toggle("on"); beep(c.classList.contains("on")?800:500,.07);
+});
+$("backBtn").addEventListener("click", ()=>{
+  beep(450,.08);
+  const saved = safe(()=>JSON.parse(localStorage.getItem(STORE)));
+  show(saved && saved.date ? "s-final" : "s-yes");
+});
+
+function fmtDate(v){
+  const dt = new Date(v+"T00:00:00");
+  return isNaN(dt) ? v : dt.toLocaleDateString("en-US",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+}
+function fmtTime(v){
+  const [h,m] = v.split(":").map(Number); if(isNaN(h)) return v;
+  return ((h%12)||12)+":"+String(m).padStart(2,"0")+" "+(h>=12?"PM":"AM");
+}
+function readPlan(){
+  const foods = [...document.querySelectorAll("#chips .chip.on")].map(c=>c.dataset.v);
+  if($("other").value.trim()) foods.push($("other").value.trim()+" ✨");
+  return { date:d.value, time:t.value, foods, where:$("where").value.trim(), msg:$("msg").value.trim(), savedAt:new Date().toISOString() };
+}
+
+$("planForm").addEventListener("submit", e=>{
+  e.preventDefault();
+  if(!d.value || !t.value){ $("err").textContent = "Please pick a date and a time 💗"; return; }
+  if(d.min && d.value < d.min){ $("err").textContent = "Oops, that date already passed 😅"; return; }
+  $("err").textContent = "";
+  const plan = readPlan();
+  safe(()=>localStorage.setItem(STORE, JSON.stringify(plan)));
+  showFinal(plan, true);
+  notify({ type:"plan", plan });
+});
+
+function line(label, value){
+  const row = document.createElement("div"), b = document.createElement("b");
+  b.textContent = label+" "; row.appendChild(b); row.appendChild(document.createTextNode(value)); return row;
+}
+function showFinal(plan, fresh){
+  const s = $("summary"); s.textContent = "";
+  s.appendChild(line("📅 Date:", fmtDate(plan.date)));
+  s.appendChild(line("⏰ Time:", fmtTime(plan.time)));
+  s.appendChild(line("🍽️ Food:", plan.foods.length ? plan.foods.join(", ") : "Surprise me! 😋"));
+  s.appendChild(line("📍 Where:", plan.where || "You decide, I'll follow 💕"));
+  if(plan.msg) s.appendChild(line("💭 Special for me:", plan.msg));
+  $("thanks").textContent = "I'll make sure it's everything you dreamed of, Lee. 🥰";
+  show("s-final");
+  if(fresh){
+    celebrate(); confetti(160); popper("l"); popper("r"); fireworksShow(4500); heartBurst(30);
+  }
+}
+$("editBtn").addEventListener("click", ()=>{
+  const p = safe(()=>JSON.parse(localStorage.getItem(STORE)));
+  if(p){
+    d.value = p.date; t.value = p.time; $("where").value = p.where||""; $("msg").value = p.msg||"";
+    const known = [];
+    document.querySelectorAll("#chips .chip").forEach(c=>{
+      known.push(c.dataset.v);
+      c.classList.toggle("on", p.foods.includes(c.dataset.v));
+    });
+    const other = p.foods.find(f=>!known.includes(f));
+    $("other").value = other ? other.replace(/ ✨$/,"") : "";
+  }
+  show("s-plan");
+});
+
+/* ---------- getting her answers to YOU ---------- */
+function planText(plan){
+  return "💕 Lee's date plan 💕\n📅 "+fmtDate(plan.date)+"\n⏰ "+fmtTime(plan.time)+
+    "\n🍽️ "+(plan.foods.join(", ")||"Surprise me")+"\n📍 "+(plan.where||"You decide")+
+    (plan.msg ? "\n💭 "+plan.msg : "");
+}
+async function notify(ev){
+  const status = $("status");
+  if(ev.type==="plan") status.textContent = "";
+  if(!CONFIG.WEB3FORMS_KEY){
+    if(ev.type==="plan") status.textContent = "Tap the button below so he gets your plan right away 💌";
+    return;
+  }
+  const body = ev.type==="yes"
+    ? { subject:"🎉 LEE SAID YES!!! 💖", message:"She clicked YES at "+new Date().toLocaleString()+". She's now choosing the date details..." }
+    : { subject:"💌 Lee confirmed your date!", message:planText(ev.plan), date:fmtDate(ev.plan.date), time:fmtTime(ev.plan.time),
+        food:ev.plan.foods.join(", "), where:ev.plan.where, special:ev.plan.msg };
+  try{
+    const r = await fetch("https://api.web3forms.com/submit",{
+      method:"POST", headers:{"Content-Type":"application/json",Accept:"application/json"},
+      body:JSON.stringify({ access_key:CONFIG.WEB3FORMS_KEY, from_name:"A Special Date for Lee (Stephen Jay Manigos)", ...body })
+    });
+    const j = await r.json();
+    if(ev.type==="plan") status.textContent = j.success ? "✅ Your plan was sent to him! 💖" : "⚠️ Couldn't send automatically. Please tap the button below 💌";
+  }catch(err){
+    if(ev.type==="plan") status.textContent = "⚠️ No internet? Please tap the button below to send it 💌";
+  }
+}
+$("shareBtn").addEventListener("click", async ()=>{
+  const plan = safe(()=>JSON.parse(localStorage.getItem(STORE))); if(!plan) return;
+  const text = planText(plan);
+  if(CONFIG.MY_WHATSAPP){
+    location.href = "https://wa.me/"+CONFIG.MY_WHATSAPP.replace(/\D/g,"")+"?text="+encodeURIComponent(text);
+  } else if(navigator.share){
+    safe(()=>navigator.share({title:"Our date plan 💕", text}));
+  } else {
+    location.href = "sms:?&body="+encodeURIComponent(text);
+  }
+});
+
+/* ---------- restore after refresh ---------- */
+(function init(){
+  const q = new URLSearchParams(location.search);
+  if(q.has("reset")){ safe(()=>localStorage.removeItem(STORE)); history.replaceState(null,"",location.pathname); }
+  const saved = safe(()=>JSON.parse(localStorage.getItem(STORE)));
+  if(saved && saved.date){ noBtn.style.display="none"; showFinal(saved,false); }
+})();
+</script>
+</body>
+</html>
