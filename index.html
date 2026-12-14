@@ -127,6 +127,9 @@
   .status{font-weight:700;font-size:.95rem;margin:10px 0;min-height:1.3em}
   .ghost{background:#fff;color:var(--purple);border:2px solid var(--lav);font-size:1.05rem;padding:12px 22px;min-height:50px;margin:6px 4px}
   .wa{background:linear-gradient(135deg,#34d399,#10b981);color:#fff;box-shadow:0 6px 16px rgba(16,185,129,.4)}
+  .msn{background:linear-gradient(135deg,#00b2ff,#006aff);color:#fff;border:none;box-shadow:0 6px 16px rgba(0,106,255,.4)}
+  .gml{background:linear-gradient(135deg,#ff6b6b,#ea4335);color:#fff;border:none;box-shadow:0 6px 16px rgba(234,67,53,.4)}
+  .sms{background:linear-gradient(135deg,#34d399,#10b981);color:#fff;border:none;box-shadow:0 6px 16px rgba(16,185,129,.4)}
   .note{margin:18px 0 6px;padding:18px 16px;border-radius:24px;background:linear-gradient(135deg,#ffe3f3,#ece3ff);border:2px solid #fff;box-shadow:0 8px 22px rgba(255,95,168,.25);animation:bounce 3s ease-in-out infinite}
   .notehead{font-weight:700;color:var(--purple);font-size:.95rem}
   .notebody{font-family:var(--script);font-size:1.45rem;line-height:1.4;color:var(--hot);margin:.5em 0}
@@ -219,7 +222,10 @@
       <div class="sig">From: Stephen Jay Manigos</div>
     </div>
     <div class="status" id="status"></div>
-    <button class="btn ghost wa" id="shareBtn">Send my plan to him 💌</button>
+    <p class="big" style="font-size:1.05rem;margin-bottom:4px">Send my plan to him 💌</p>
+    <button class="btn ghost msn" id="msnBtn">💬 Messenger</button>
+    <button class="btn ghost gml" id="gmlBtn">✉️ Gmail</button>
+    <button class="btn ghost sms" id="smsBtn">📱 SMS</button>
     <button class="btn ghost" id="editBtn">← Back &amp; change date, time or food ✏️</button>
   </div>
 </section>
@@ -233,9 +239,14 @@ const CONFIG = {
   // When Lee presses confirm, her answers land in your inbox automatically.
   WEB3FORMS_KEY: "",
 
-  // Your WhatsApp number with country code, digits only (e.g. "639171234567").
-  // Gives Lee a one-tap "send to him" button as a backup.
-  MY_WHATSAPP: "",
+  // Your Messenger username: the part after m.me/ or facebook.com/ (e.g. "stephen.manigos").
+  MY_MESSENGER: "",
+
+  // Your Gmail address (e.g. "you@gmail.com").
+  MY_EMAIL: "",
+
+  // Your mobile number with country code, digits only (e.g. "639171234567").
+  MY_PHONE: "",
 
   // Date of the earliest allowed date (leave "" for "today")
   EARLIEST: ""
@@ -523,7 +534,7 @@ async function notify(ev){
   const status = $("status");
   if(ev.type==="plan") status.textContent = "";
   if(!CONFIG.WEB3FORMS_KEY){
-    if(ev.type==="plan") status.textContent = "Tap the button below so he gets your plan right away 💌";
+    if(ev.type==="plan") status.textContent = "Tap Messenger, Gmail or SMS below so he gets your plan right away 💌";
     return;
   }
   const body = ev.type==="yes"
@@ -536,21 +547,47 @@ async function notify(ev){
       body:JSON.stringify({ access_key:CONFIG.WEB3FORMS_KEY, from_name:"A Special Date for Lee (Stephen Jay Manigos)", ...body })
     });
     const j = await r.json();
-    if(ev.type==="plan") status.textContent = j.success ? "✅ Your plan was sent to him! 💖" : "⚠️ Couldn't send automatically. Please tap the button below 💌";
+    if(ev.type==="plan") status.textContent = j.success ? "✅ Your plan was sent to him! 💖" : "⚠️ Couldn't send automatically. Please tap Messenger, Gmail or SMS below 💌";
   }catch(err){
-    if(ev.type==="plan") status.textContent = "⚠️ No internet? Please tap the button below to send it 💌";
+    if(ev.type==="plan") status.textContent = "⚠️ No internet? Please tap Messenger, Gmail or SMS below to send it 💌";
   }
 }
-$("shareBtn").addEventListener("click", async ()=>{
-  const plan = safe(()=>JSON.parse(localStorage.getItem(STORE))); if(!plan) return;
-  const text = planText(plan);
-  if(CONFIG.MY_WHATSAPP){
-    location.href = "https://wa.me/"+CONFIG.MY_WHATSAPP.replace(/\D/g,"")+"?text="+encodeURIComponent(text);
-  } else if(navigator.share){
-    safe(()=>navigator.share({title:"Our date plan 💕", text}));
-  } else {
-    location.href = "sms:?&body="+encodeURIComponent(text);
+function savedPlanText(){
+  const plan = safe(()=>JSON.parse(localStorage.getItem(STORE)));
+  return plan ? planText(plan) : null;
+}
+const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+async function copyText(text){
+  try{ await navigator.clipboard.writeText(text); return true; }catch(e){
+    try{
+      const ta = document.createElement("textarea"); ta.value = text; ta.style.position="fixed"; ta.style.opacity="0";
+      document.body.appendChild(ta); ta.select(); const ok = document.execCommand("copy"); ta.remove(); return ok;
+    }catch(e2){ return false; }
   }
+}
+// Messenger: its link can't reliably pre-fill text, so we copy the plan first and she just pastes it.
+$("msnBtn").addEventListener("click", async ()=>{
+  const text = savedPlanText(); if(!text) return;
+  const copied = await copyText(text);
+  toast(copied ? "Plan copied! Paste it in the chat 💬" : "Opening Messenger... 💬", 2500);
+  const user = CONFIG.MY_MESSENGER.trim();
+  const url = user ? "https://m.me/"+encodeURIComponent(user)+"?text="+encodeURIComponent(text) : "https://www.messenger.com/";
+  setTimeout(()=>{ window.open(url, "_blank") || (location.href = url); }, 700);
+});
+// Gmail: Gmail compose on computers; the phone's mail app (Gmail on most Androids/iPhones) on mobile.
+$("gmlBtn").addEventListener("click", ()=>{
+  const text = savedPlanText(); if(!text) return;
+  const to = CONFIG.MY_EMAIL.trim(), subj = "💌 Our date plan - Lee";
+  const url = isMobile
+    ? "mailto:"+encodeURIComponent(to)+"?subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(text)
+    : "https://mail.google.com/mail/?view=cm&fs=1&to="+encodeURIComponent(to)+"&su="+encodeURIComponent(subj)+"&body="+encodeURIComponent(text);
+  if(isMobile) location.href = url; else (window.open(url,"_blank") || (location.href = url));
+});
+// SMS: opens the messaging app with the plan already typed.
+$("smsBtn").addEventListener("click", ()=>{
+  const text = savedPlanText(); if(!text) return;
+  const num = CONFIG.MY_PHONE.replace(/\D/g,"");
+  location.href = "sms:"+(num ? "+"+num : "")+"?&body="+encodeURIComponent(text);
 });
 
 /* ---------- restore after refresh ---------- */
